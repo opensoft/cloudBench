@@ -63,7 +63,7 @@ docker compose exec test /test/test.sh
 docker compose down
 ```
 
-Expected: 18/18 tests passing
+All 24 checks should pass on the personalized image.
 
 ## Documentation
 
