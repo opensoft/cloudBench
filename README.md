@@ -11,6 +11,12 @@ Cloud administration bench with action-oriented tools for infrastructure changes
 
 If you only need to rebuild the shared Layer 2 image, run `./build-layer2.sh`.
 
+Layer 2 installs OpenSpec 2.5.0 and system Claude Code 2.1.346. Layer 3
+selects the personal Claude Code version separately. On legacy shared bases,
+the build makes the installed Grok binary available outside root’s private
+home. It checks all three commands without root privileges. Run
+`bash devcontainer.test/test.sh` as the bench user after personalization.
+
 ### Create a Workspace
 ```bash
 cp -r devcontainer.example workspaces/my-project

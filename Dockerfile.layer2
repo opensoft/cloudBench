@@ -35,5 +35,41 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
 COPY install-cloud-tools-minimal.sh /tmp/
 RUN bash /tmp/install-cloud-tools-minimal.sh && rm /tmp/install-cloud-tools-minimal.sh
 
+# Legacy shared bases link Grok into root's private downloads. Reuse the
+# installed binary without changing /root permissions or replacing other tools.
+RUN <<'GROK'
+set -eu
+cd /opt/grok/bin
+if [ -L grok ]; then
+    case "$(readlink -f grok)" in
+        /root/.grok/downloads/grok-linux-*)
+            # Remove only aliases belonging to the old Grok binary. A different
+            # provider later on PATH must remain reachable by the bench user.
+            for name in agent gork; do
+                [ -L "$name" ] && [ "$name" -ef grok ] || continue
+                local_bin="/usr/local/bin/$name"
+                if [ -L "$local_bin" ] && [ "$local_bin" -ef grok ]; then
+                    unlink "$local_bin"
+                fi
+                unlink "$name"
+                if ! command -v "$name" >/dev/null 2>&1 && [ ! -e "$local_bin" ] && [ ! -L "$local_bin" ]; then
+                    ln -sT grok "$name"
+                    ln -sT "/opt/grok/bin/$name" "$local_bin"
+                fi
+            done
+            published="$(mktemp ./grok.XXXXXXXX)"
+            install -m 0755 -T grok "$published"
+            mv -Tf "$published" grok
+            ;;
+    esac
+fi
+GROK
+
+# Verify as an unprivileged user before Layer 3 adds a personal toolchain.
+USER 1000:1000
+RUN HOME=/tmp grok --version && HOME=/tmp /usr/bin/claude --version && \
+    HOME=/tmp OPENSPEC_TELEMETRY=0 openspec --version
+USER root
+
 # Default command
 CMD ["sleep", "infinity"]

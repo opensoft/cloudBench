@@ -51,6 +51,9 @@ check "Teleport tctl" "tctl version"
 
 echo
 echo "Layer 1b Tools (from sys-bench-base):"
+check "OpenSpec 2.5.0" 'test "$(openspec --version)" = 2.5.0'
+check "System Claude Code 2.1.346" 'test "$(/usr/bin/claude --version)" = "2.1.346 (Claude Code)"'
+check "Grok CLI" "grok --version"
 check "Claude profile launcher" "command -v claude-profile"
 check "pclaude alias" "command -v pclaude"
 check "popencode alias" "command -v popencode"
