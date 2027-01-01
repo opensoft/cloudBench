@@ -27,9 +27,17 @@ mv /root/.pulumi/bin/* /usr/local/bin/
 pulumi version
 
 echo "Installing OpenSpec CLI..."
-OPENSPEC_VERSION="1.6.0"
+OPENSPEC_VERSION="2.5.0"
 npm install --global --omit=dev "@fission-ai/openspec@${OPENSPEC_VERSION}"
-openspec --version
+test "$(openspec --version)" = "$OPENSPEC_VERSION"
+
+# Keep the system package separate from the operator-selected user CLI.
+# Install the matching native binary and run only the package's own hook.
+SYSTEM_CLAUDE_VERSION="2.1.346"
+npm install --global --ignore-scripts --include=optional \
+    "@anthropic-ai/claude-code@${SYSTEM_CLAUDE_VERSION}"
+node "$(npm root -g)/@anthropic-ai/claude-code/install.cjs"
+test "$(/usr/bin/claude --version | awk '{print $1}')" = "$SYSTEM_CLAUDE_VERSION"
 
 # ========================================
 # COST & FINOPS

@@ -178,11 +178,11 @@ docker compose exec test /test/test.sh
 docker compose down
 ```
 
-Expected: 18 tests passing
+All 24 checks should pass on the personalized image.
 - 2 IaC tools
 - 1 Cost tool
 - 2 Security tools
 - 2 Cluster tools
 - 2 Access tools
-- 5 Layer 1b inherited tools
+- 11 shared tools and bench launchers
 - 4 Environment checks

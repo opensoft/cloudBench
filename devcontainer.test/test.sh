@@ -50,7 +50,10 @@ check "Teleport tsh" "tsh version"
 check "Teleport tctl" "tctl version"
 
 echo
-echo "Layer 1b Tools (from sys-bench-base):"
+echo "Shared tools and bench launchers:"
+check "OpenSpec 2.5.0" 'version=$(openspec --version) && test "$version" = 2.5.0'
+check "System Claude Code 2.1.346" 'version=$(/usr/bin/claude --version) && test "$version" = "2.1.346 (Claude Code)"'
+check "Grok CLI" "grok --version"
 check "Claude profile launcher" "command -v claude-profile"
 check "pclaude alias" "command -v pclaude"
 check "popencode alias" "command -v popencode"
